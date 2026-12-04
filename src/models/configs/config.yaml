@@ -35,3 +35,10 @@ explainability:
   lime_segments: 100
   lime_samples: 500
   lime_batch_size: 32
+
+quantus:
+  output_dir: "models/outputs/quantus"
+  faithfulness_runs: 20
+  faithfulness_subset_size: 224
+  sensitivity_samples: 5
+  lime_sensitivity_samples: 100
