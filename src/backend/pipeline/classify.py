@@ -1,12 +1,11 @@
 import torch
 from PIL import Image
-from torchvision import transforms, models
 from models.model import build_resnet50, load_checkpoint
 from models.dataset import get_transforms
 
 #assigns the model to use GPU resources if they are available, if not it uses CPU
 DEVICE=torch.device("cuda" if torch.cuda.is_available() else "cpu")
-CLASS_NAMES=[]#<-dataset classes
+CLASS_NAMES=["Glaucoma","Not Glaucoma"]
 
 #checks for which model was selected and loads the correct one
 #NOTE:right now there is no path for either model or any normalization/transformation logic for either model
@@ -20,15 +19,16 @@ def load_model(model_name):
         pass
     else:
         raise ValueError("Unknown Model: How did you get this error?")
-    load_checkpoint(model,path,DEVICE)
+    model=builder_fn()
+    loaded=load_checkpoint(model,path,DEVICE)
+    model=loaded
+    model.to(DEVICE)
+    model.eval()
     return model
     
-#holds the model(s) that are loaded
-MODELS = {}
 
 #runs the loaded model with the given image and returns the classification and confidence
 def predict(image, model_name):
-    # TODO: load fine-tuned checkpoints once; use training-time transforms.
     model = load_model(model_name)
     transforms=get_transforms()
     image = Image.open(image).convert("RGB")
