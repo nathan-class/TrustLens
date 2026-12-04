@@ -35,7 +35,29 @@ def analyze():
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     if not MOCK_MODE:
-        return jsonify({"error": "Live analysis is not connected yet."}), 501
+        result = predict(file, model_name)
+        return jsonify({
+            "demo_mode": False,
+            "prediction": {
+                    "label": result["class_name"],
+                    "class_index": result["class_index"],
+                    "confidence": result["confidence"],
+                    "class_index": model_name,
+            },
+            "explanations": [
+                {
+                    "method": key,
+                    "label": label,
+                    "image": None,
+                    "error": "Explanation generator not connected yet."
+                }
+                for key, label in [("grad_cam", "Grad-CAM"), ("integrated_gradients", "Integrated Gradients"),("lime", "LIME")]
+            ],
+            "quantus": None,
+            "expert_disagreement": get_disagreement(),
+            "timing_ms": {"classify": 0, "explain": 0, "evaluate": 0}
+        })
+                
     # Clearly marked illustrative values, NOT model or Quantus output.
     return jsonify({
         "demo_mode": True,
